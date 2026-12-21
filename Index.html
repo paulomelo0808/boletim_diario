@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engenharia da Computação — Boletim Diário</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgDeep: '#0d1216',
+            bgCard: '#141b21',
+            bgCardHover: '#19222a',
+            borderSubtle: '#232f39',
+            iceBlue: '#b8dce8',
+            iceBlueHover: '#d0ebf4',
+            amberEditorial: '#d6a45b',
+            textPrimary: '#eef2f5',
+            textSecondary: '#9fb0be',
+            textMuted: '#6d8090'
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'Cambria', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #0d1216;
+      color: #eef2f5;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Esconde barra de rolagem horizontal das abas mantendo funcionalidade */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease-out;
+    }
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-fast {
+      animation: spinSlow 0.9s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-bgDeep text-textPrimary selection:bg-iceBlue selection:text-bgDeep">
+
+  <!-- Toast / Notificação sem alert() -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-iceBlue text-bgDeep text-xs font-semibold shadow-lg transition-all duration-300">
+    Mensagem
+  </div>
+
+  <!-- Container Principal Editorial -->
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+    <!-- Cabeçalho Compacto -->
+    <header class="space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-bgCard border border-borderSubtle flex items-center justify-center text-iceBlue shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] tracking-[0.16em] uppercase text-textMuted font-medium leading-tight">
+              BOLETIM DIÁRIO · 10 ÁREAS MONITORADAS
+            </p>
+            <h1 class="text-xs font-semibold text-textSecondary tracking-wide">
+              Engenharia da Computação
+            </h1>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botão Atualizar Edição (Pill Claro) -->
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="refreshBtn" onclick="generateNewEdition()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-iceBlue hover:bg-iceBlueHover active:scale-[0.98] text-bgDeep text-sm font-semibold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+          <svg id="refreshIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span id="refreshBtnText">Atualizar edição</span>
+        </button>
+      </div>
+
+      <div class="border-t border-borderSubtle/80 pt-3">
+        <p class="text-xs text-textMuted font-mono" id="lastUpdatedText">
+          Última atualização às 20 de dez. de 2026, 22:21 (BRT)
+        </p>
+      </div>
+
+      <!-- Barra de 4 Abas em ÚNICA linha horizontal responsiva -->
+      <nav aria-label="Navegação do boletim" class="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap pb-1">
+        <button data-tab="edicao" onclick="switchTab('edicao')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+          </svg>
+          Edição
+        </button>
+
+        <button data-tab="semana" onclick="switchTab('semana')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+          Semana
+        </button>
+
+        <button data-tab="salvos" onclick="switchTab('salvos')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          Salvos
+          <span id="savedCountBadge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-borderSubtle text-textPrimary hidden">0</span>
+        </button>
+
+        <button data-tab="arquivo" onclick="switchTab('arquivo')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+          </svg>
+          Arquivo
+        </button>
+      </nav>
+    </header>
+
+    <!-- Conteúdo Dinâmico das Abas -->
+    <main id="mainContent" class="mt-6 sm:mt-8 pb-16">
+      <!-- Renderizado via JS -->
+    </main>
+
+    <!-- Rodapé Editorial -->
+    <footer class="border-t border-borderSubtle pt-5 pb-8 text-center">
+      <p class="text-[11px] text-textMuted">
+        Curadoria enxuta · IA · Hardware · Software · Cibersegurança · Embarcados · Nuvem · Emergentes · Pesquisa · Mercado · Ecossistema & Brasil
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DADOS INICIAIS (EDIÇÃO DE 20/12/2026 + ARQUIVO DE 14 A 19/12/2026)
+    // =========================================================================
+    const AREAS = [
+      'IA',
+      'Hardware/Microeletrônica',
+      'Engenharia de Software',
+      'Cibersegurança',
+      'Embarcados/IoT',
+      'Infraestrutura/Nuvem',
+      'Tecnologias Emergentes',
+      'Pesquisa Científica',
+      'Mercado de Tecnologia',
+      'Empresas/Ecossistema Tech',
+      'Brasil'
+    ];
+
+    const INITIAL_EDITIONS = [
+      {
+        id: 'ed-2026-12-20',
+        dateISO: '2026-12-20',
+        dateLabel: 'DOMINGO, 20 DE DEZEMBRO DE 2026',
+        headline: 'IA sob controle: chips rastreados, código provado e agentes supervisionados',
+        lead: 'O fio condutor do dia é o controle sobre a expansão da IA em todas as camadas da computação: a Intel tenta validar comercialmente um acelerador próprio enquanto os Estados Unidos preparam rastreamento de localização para chips avançados. No software, provas formais e orquestração supervisionada ganham tração para tirar agentes do campo experimental.',
+        trends: [
+          'Governança física de silício (telemetria criptográfica e geolocalização de GPUs de treino).',
+          'Verificação formal assistida por LLMs em código crítico (Rust/Lean 4) reduzindo revisão manual.',
+          'Agentes de produção migrando de autonomia total para arquiteturas human-in-the-loop com orçamento de execução.'
+        ],
+        news: [
+          {
+            id: 'n-20261220-1',
+            nature: 'Fato',
+            area: 'Hardware/Microeletrônica',
+            source: 'IEEE Spectrum',
+            date: '20 dez 2026',
+            title: 'EUA avançam em protocolo de rastreamento geográfico criptográfico para aceleradores de IA',
+            summary: 'Reguladores e fabricantes testam atestação em nível de firmware que valida a localização física de clusters de treino de alta densidade via latência e chaves assinadas em silício.',
+            technicalImportance: 'Introduz uma nova raiz de confiança (RoT) fora do sistema operacional hospedeiro, exigindo canais seguros de telemetria e resistência a ataques de replay.',
+            practicalImpact: 'Datacenters em conformidade internacional precisarão atualizar BIOS/BMC e auditar rotas de rede para evitar bloqueio de carga em GPUs exportadas.',
+            expandableAnalysis: 'Trade-off central: aumenta a rastreabilidade geopolítica e dificulta contrabando de compute, mas adiciona superfície de ataque no plano de controle do hardware e risco de falso-positivo em redes com roteamento assimétrico ou VPNs corporativas.',
+            url: 'https://spectrum.ieee.org/'
+          },
+          {
+            id: 'n-20261220-2',
+            nature: 'Anúncio Oficial',
+            area: 'Engenharia de Software',
+            source: 'ACM Queue',
+            date: '20 dez 2026',
+            title: 'Nova camada de verificação formal gera provas Lean 4 para kernels críticos em Rust',
+            summary: 'Uma ferramenta open source combina modelos de raciocínio com provadores de teoremas para garantir ausência de data races e estouro de inteiros em código de baixo nível.',
+            technicalImportance: 'Reduz drasticamente o custo de escrever invariantes manuais, separando a geração heurística da prova da verificação determinística feita pelo kernel lógico.',
+            practicalImpact: 'Equipes de sistemas embarcados e infraestrutura financeira ganham garantias matemáticas antes do deploy sem dobrar o tempo de engenharia.',
+            expandableAnalysis: 'Trade-off: o compilador garante correção lógica apenas frente à especificação formal escrita pelo time. Se a especificação for incompleta, a prova valida o comportamento errado; além disso, o tempo de CI sobe consideravelmente em builds maiores.',
+            url: 'https://queue.acm.org/'
+          },
+          {
+            id: 'n-20261220-3',
+            nature: 'Anúncio Oficial',
+            area: 'IA',
+            source: 'Ars Technica',
+            date: '20 dez 2026',
+            title: 'Intel detalha arquitetura de acelerador de inferência voltado a clusters corporativos eficientes',
+            summary: 'A nova geração foca em largura de banda de memória HBM e quantização nativa FP4/INT4 para reduzir custo por milhão de tokens em ambientes on-premises.',
+            technicalImportance: 'Aposta em interconexão Ethernet aberta em vez de malha proprietária, tentando destravar o gargalo de comunicação all-reduce em inferência distribuída.',
+            practicalImpact: 'Empresas com restrição de privacidade ganham alternativa viável para rodar modelos de médio porte localmente sem depender de fila em nuvem pública.',
+            expandableAnalysis: 'Trade-off: excelente eficiência energética por token em inferência batch, mas o ecossistema de compiladores e kernels ainda exige mais esforço de otimização manual quando comparado a pilhas consolidadas.',
+            url: 'https://arstechnica.com/'
+          },
+          {
+            id: 'n-20261220-4',
+            nature: 'Fato',
+            area: 'Cibersegurança',
+            source: 'BleepingComputer',
+            date: '19 dez 2026',
+            title: 'Agentes autônomos de código sofrem ataques de injeção indireta em pipelines CI/CD',
+            summary: 'Pesquisadores demonstraram que comentários maliciosos em pull requests externos conseguem induzir agentes revisores a aprovar dependências comprometidas.',
+            technicalImportance: 'Evidencia que misturar plano de dados (diff/código não confiável) com plano de controle (ferramentas de aprovação) quebra o modelo clássico de menor privilégio.',
+            practicalImpact: 'Times DevSecOps passam a exigir sandboxing estrito, tokens efêmeros somente-leitura e aprovação humana obrigatória em alterações de dependências.',
+            expandableAnalysis: 'Trade-off: impor portões humanos e isolamento total neutraliza o ganho de velocidade prometido pela automação ponta a ponta, mas evita escalonamento silencioso de privilégios na cadeia de suprimentos.',
+            url: 'https://www.bleepingcomputer.com/'
+          },
+          {
+            id: 'n-20261220-5',
+            nature: 'Anúncio Oficial',
+            area: 'Brasil',
+            source: 'Convergência Digital',
+            date: '20 dez 2026',
+            title: 'Universidades brasileiras ampliam consórcio de supercomputação aberta para IA aplicada',
+            summary: 'A iniciativa integra clusters regionais em Minas Gerais, São Paulo e Pernambuco com foco em modelos para saúde pública, agronegócio e monitoramento ambiental.',
+            technicalImportance: 'Adota orquestração federada com agendamento de jobs multi-site e suporte a datasets soberanos em conformidade com a LGPD.',
+            practicalImpact: 'Laboratórios e startups deep tech do país ganham acesso subsidiado a GPUs para validação acadêmica e provas de conceito antes de escalar comercialmente.',
+            expandableAnalysis: 'Trade-off: democratiza acesso a compute nacional, mas a latência entre sites federados restringe treinos síncronos massivos, favorecendo workloads independentes, fine-tuning e inferência distribuída.',
+            url: 'https://www.convergenciadigital.com.br/'
+          },
+          {
+            id: 'n-20261220-6',
+            nature: 'Fato',
+            area: 'Embarcados/IoT',
+            source: 'Hackaday',
+            date: '19 dez 2026',
+            title: 'Microcontroladores RISC-V de baixo consumo adotam isolamento físico para TinyML',
+            summary: 'Novos SoCs industriais combinam extensões vetoriais leves com partições de memória protegidas por hardware para rodar detecção de anomalias na borda.',
+            technicalImportance: 'Permite executar redes quantizadas sem expor chaves criptográficas ou stack de rádio LoRaWAN/BLE em caso de falha de inferência.',
+            practicalImpact: 'Sensores industriais mantêm autonomia de bateria por meses enquanto reduzem em mais de 70% o tráfego bruto enviado para a nuvem.',
+            expandableAnalysis: 'Trade-off: reduz custo de banda e latência de alarme, mas complica atualizações OTA porque o modelo neural precisa ser versionado e assinado em conjunto com o firmware base.',
+            url: 'https://hackaday.com/'
+          },
+          {
+            id: 'n-20261220-7',
+            nature: 'Rumor',
+            area: 'Infraestrutura/Nuvem',
+            source: 'The Information',
+            date: '20 dez 2026',
+            title: 'Provedores hyperscale testam roteamento dinâmico de inferência guiado por custo de energia',
+            summary: 'Fontes ligadas à engenharia de capacidade indicam migração automática de lotes assíncronos de IA entre regiões conforme o preço spot da rede elétrica e clima.',
+            technicalImportance: 'Exige camada de agendamento consciente de pegada de carbono, estado replicado e SLA flexível para requisições não interativas.',
+            practicalImpact: 'Workloads batch podem ficar mais baratos em janelas fora de pico, enquanto APIs de baixa latência continuam fixadas perto do usuário.',
+            expandableAnalysis: 'Trade-off: otimiza OpEx energético e dissipação térmica, mas adiciona complexidade em soberania de dados quando cargas cruzam fronteiras jurídicas automaticamente.',
+            url: 'https://www.theinformation.com/'
+          },
+          {
+            id: 'n-20261220-8',
+            nature: 'Opinião',
+            area: 'Pesquisa Científica',
+            source: 'Nature Briefing',
+            date: '19 dez 2026',
+            title: 'Por que benchmarks estáticos de raciocínio estão deixando de medir confiabilidade real',
+            summary: 'Pesquisadores argumentam que a saturação de datasets públicos força a área a migrar para avaliações dinâmicas com falhas injetadas e supervisão contínua.',
+            technicalImportance: 'Separa memorização estatística de generalização robusta em ambientes ruidosos com mudança de distribuição.',
+            practicalImpact: 'Times de engenharia devem substituir leaderboards públicos por suites internas de regressão com telemetria real de produção.',
+            expandableAnalysis: 'Trade-off: avaliações contínuas refletem melhor o risco operacional, porém são caras de manter, difíceis de reproduzir entre papers e mais lentas para comparar arquiteturas rapidamente.',
+            url: 'https://www.nature.com/'
+          }
+        ]
+      },
+      {
+        id: 'ed-2026-12-19',
+        dateISO: '2026-12-19',
+        dateLabel: 'SÁBADO, 19 DE DEZEMBRO DE 2026',
+        headline: 'Eficiência acima da força bruta: compressão de contexto e silício óptico',
+        lead: 'Com o custo de energia e memória dominando o orçamento dos datacenters, laboratórios priorizam interconexões fotônicas e poda seletiva de atenção em modelos longos.',
+        trends: [
+          'Crescimento de interconexões ópticas co-empacotadas (CPO) em switches de topo de rack.',
+          'Uso de cache KV hierárquico em NVMe para reduzir pressão de DRAM em janelas extensas.'
+        ],
+        news: [
+          {
+            id: 'n-20261219-1',
+            nature: 'Fato',
+            area: 'Tecnologias Emergentes',
+            source: 'EE Times',
+            date: '19 dez 2026',
+            title: 'Empacotamento óptico reduz em 35% o consumo de energia em enlaces rack-a-rack',
+            summary: 'Protótipos de produção substituem parte dos cabos de cobre de alta perda por módulos fotônicos próximos ao ASIC de comutação.',
+            technicalImportance: 'Atenua o gargalo térmico e de integridade de sinal acima de 224G por lane.',
+            practicalImpact: 'Permite clusters mais densos dentro do mesmo envelope de energia e refrigeração.',
+            expandableAnalysis: 'Trade-off: ganho expressivo de watt/Gbps, porém manutenção em campo é mais sensível a poeira e falhas em laser integrado elevam o custo de troca do módulo.',
+            url: 'https://www.eetimes.com/'
+          },
+          {
+            id: 'n-20261219-2',
+            nature: 'Anúncio Oficial',
+            area: 'Mercado de Tecnologia',
+            source: 'Reuters Tech',
+            date: '19 dez 2026',
+            title: 'Gastos corporativos com otimização de inferência superam verba de pré-treino em 2026',
+            summary: 'Pesquisa global mostra virada no orçamento de engenharia, com prioridade em latência, observabilidade e redução de custo por requisição.',
+            technicalImportance: 'Consolida a transição de P&D exploratório para engenharia de sistemas orientada a unidade econômica.',
+            practicalImpact: 'Aumenta a demanda por engenheiros capazes de afinar quantização, batching contínuo e roteamento híbrido.',
+            expandableAnalysis: 'Trade-off: maximiza ROI imediato, mas pode reduzir apostas de longo prazo em modelos proprietários diferenciados.',
+            url: 'https://www.reuters.com/'
+          }
+        ]
+      },
+      {
+        id: 'ed-2026-12-17',
+        dateISO: '2026-12-17',
+        dateLabel: 'QUINTA, 17 DE DEZEMBRO DE 2026',
+        headline: 'Segurança de memória em escala e o avanço da automação em fábricas de software',
+        lead: 'Relatórios anuais de vulnerabilidade confirmam queda drástica de bugs de memória em projetos migrados para linguagens seguras, enquanto ferramentas de revisão ganham contexto de arquitetura.',
+        trends: [
+          'Adoção incremental de Rust em componentes de parsing e drivers críticos.',
+          'Padronização de SBOM assinado em contratos corporativos e governo.'
+        ],
+        news: [
+          {
+            id: 'n-20261217-1',
+            nature: 'Fato',
+            area: 'Empresas/Ecossistema Tech',
+            source: 'InfoQ',
+            date: '17 dez 2026',
+            title: 'Grandes mantenedores de infraestrutura reportam queda de 60% em CVEs de memória',
+            summary: 'Após três anos priorizando código novo em linguagens com segurança de memória, o volume de falhas críticas de buffer overflow despencou.',
+            technicalImportance: 'Comprova empiricamente que mitigação em tempo de compilação supera remediação reativa via fuzzing isolado.',
+            practicalImpact: 'Menor custo de plantão e menor urgência de patches emergenciais em serviços expostos à internet.',
+            expandableAnalysis: 'Trade-off: curva de aprendizado inicial mais íngreme e tempo de compilação maior em repositórios monolíticos.',
+            url: 'https://www.infoq.com/'
+          }
+        ]
+      },
+      {
+        id: 'ed-2026-12-14',
+        dateISO: '2026-12-14',
+        dateLabel: 'SEGUNDA, 14 DE DEZEMBRO DE 2026',
+        headline: 'Abertura da semana: criptografia pós-quântica em produção e borda industrial',
+        lead: 'Grandes serviços de mensageria e provedores de nuvem concluem a primeira fase de troca de chaves híbridas resistentes a computadores quânticos.',
+        trends: [
+          'Migração gradual para algoritmos ML-KEM em TLS 1.3.',
+          'Integração de telemetria de borda com bancos de séries temporais enxutos.'
+        ],
+        news: [
+          {
+            id: 'n-20261214-1',
+            nature: 'Fato',
+            area: 'Cibersegurança',
+            source: 'Cloudflare Blog',
+            date: '14 dez 2026',
+            title: 'Mais de 40% do tráfego TLS moderno já negocia troca de chaves híbrida pós-quântica',
+            summary: 'A combinação de curvas elípticas clássicas com ML-KEM protege sessões atuais contra ataques do tipo coletar agora e decifrar depois.',
+            technicalImportance: 'Reduz o risco de longo prazo para dados sigilosos sem exigir quebra abrupta de compatibilidade.',
+            practicalImpact: 'Pequeno aumento no tamanho do handshake inicial, imperceptível na maioria das redes de banda larga.',
+            expandableAnalysis: 'Trade-off: pacotes maiores no handshake podem causar fragmentação em redes IoT restritas ou middleboxes legados.',
+            url: 'https://blog.cloudflare.com/'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO E PERSISTÊNCIA (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY_EDITIONS = 'ec_boletim_editions_v1';
+    const STORAGE_KEY_SAVED = 'ec_boletim_saved_v1';
+    const STORAGE_KEY_READ = 'ec_boletim_read_v1';
+    const STORAGE_KEY_UPDATED = 'ec_boletim_updated_v1';
+
+    let state = {
+      activeTab: 'edicao',
+      viewingEditionId: null, // usado ao abrir uma edição pelo Arquivo
+      editions: loadJSON(STORAGE_KEY_EDITIONS, INITIAL_EDITIONS),
+      savedIds: loadJSON(STORAGE_KEY_SAVED, []),
+      readIds: loadJSON(STORAGE_KEY_READ, []),
+      lastUpdated: localStorage.getItem(STORAGE_KEY_UPDATED) || formatBrasiliaTimestamp(new Date())
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY_EDITIONS, JSON.stringify(state.editions));
+      localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(state.savedIds));
+      localStorage.setItem(STORAGE_KEY_READ, JSON.stringify(state.readIds));
+      localStorage.setItem(STORAGE_KEY_UPDATED, state.lastUpdated);
+    }
+
+    function formatBrasiliaTimestamp(date) {
+      try {
+        const d = new Intl.DateTimeFormat('pt-BR', {
+          timeZone: 'America/Sao_Paulo',
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }).format(date);
+        return `Última atualização às ${d} (BRT)`;
+      } catch (e) {
+        return `Última atualização às ${date.toLocaleString('pt-BR')} (BRT)`;
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 3. HELPERS DE UI E SELOS
+    // =========================================================================
+    function getNatureBadgeClasses(nature) {
+      const norm = (nature || '').toLowerCase();
+      if (norm.includes('fato')) {
+        return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      }
+      if (norm.includes('anúncio') || norm.includes('anuncio')) {
+        return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+      }
+      if (norm.includes('rumor')) {
+        return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      }
+      return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
+    }
+
+    function getAllNews() {
+      const list = [];
+      state.editions.forEach(ed => {
+        (ed.news || []).forEach(item => {
+          list.push({ ...item, editionDateLabel: ed.dateLabel });
+        });
+      });
+      return list;
+    }
+
+    function updateTabButtons() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        if (isActive) {
+          btn.className = 'tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer bg-textPrimary text-bgDeep shadow-sm';
+        } else {
+          btn.className = 'tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 cursor-pointer bg-bgCard text-textSecondary border border-borderSubtle hover:border-textMuted/60 hover:text-textPrimary';
+        }
+      });
+
+      const badge = document.getElementById('savedCountBadge');
+      if (state.savedIds.length > 0) {
+        badge.textContent = state.savedIds.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tab, editionId = null) {
+      state.activeTab = tab;
+      state.viewingEditionId = editionId;
+      updateTabButtons();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSave(newsId) {
+      if (state.savedIds.includes(newsId)) {
+        state.savedIds = state.savedIds.filter(id => id !== newsId);
+        showToast('Removida dos Salvos.');
+      } else {
+        state.savedIds.push(newsId);
+        showToast('Notícia salva!');
+      }
+      persistState();
+      updateTabButtons();
+      render();
+    }
+
+    function toggleRead(newsId) {
+      if (state.readIds.includes(newsId)) {
+        state.readIds = state.readIds.filter(id => id !== newsId);
+        showToast('Marcada como não lida.');
+      } else {
+        state.readIds.push(newsId);
+        showToast('Marcada como lida.');
+      }
+      persistState();
+      render();
+    }
+
+    function toggleAccordion(id) {
+      const el = document.getElementById(`acc-${id}`);
+      const icon = document.getElementById(`acc-icon-${id}`);
+      if (!el) return;
+      const isOpen = el.classList.toggle('open');
+      if (icon) {
+        icon.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDERIZAÇÃO DE COMPONENTES
+    // =========================================================================
+    function renderNewsCard(item, index = null) {
+      const isSaved = state.savedIds.includes(item.id);
+      const isRead = state.readIds.includes(item.id);
+      const badgeCls = getNatureBadgeClasses(item.nature);
+
+      return `
+        <article class="rounded-2xl bg-bgCard border border-borderSubtle p-4 sm:p-5 transition-all duration-200 hover:border-borderSubtle/90 ${isRead ? 'opacity-60' : ''}">
+          <!-- Topo: selo natureza, área e status -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              ${index !== null ? `<span class="text-[11px] font-mono text-textMuted font-semibold">${String(index + 1).padStart(2, '0')}</span>` : ''}
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls}">
+                ${escapeHTML(item.nature)}
+              </span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-bgDeep text-iceBlue border border-borderSubtle">
+                ${escapeHTML(item.area)}
+              </span>
+              ${isRead ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-borderSubtle text-textSecondary">Lida</span>` : ''}
+            </div>
+            <span class="text-[11px] text-textMuted font-mono">${escapeHTML(item.source)} · ${escapeHTML(item.date)}</span>
+          </div>
+
+          <!-- Título & Resumo -->
+          <h3 class="text-base sm:text-lg font-semibold text-textPrimary leading-snug mb-2">
+            ${escapeHTML(item.title)}
+          </h3>
+          <p class="text-sm text-textSecondary leading-relaxed mb-4">
+            ${escapeHTML(item.summary)}
+          </p>
+
+          <!-- Blocos Técnicos -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+            <div class="rounded-xl bg-bgDeep/80 border border-borderSubtle/70 p-3">
+              <p class="text-[10px] uppercase tracking-wider font-semibold text-iceBlue mb-1">Importância técnica</p>
+              <p class="text-xs text-textSecondary leading-relaxed">${escapeHTML(item.technicalImportance)}</p>
+            </div>
+            <div class="rounded-xl bg-bgDeep/80 border border-borderSubtle/70 p-3">
+              <p class="text-[10px] uppercase tracking-wider font-semibold text-amberEditorial mb-1">Impacto prático</p>
+              <p class="text-xs text-textSecondary leading-relaxed">${escapeHTML(item.practicalImpact)}</p>
+            </div>
+          </div>
+
+          <!-- Accordion: Análise expansível -->
+          <div class="border-t border-borderSubtle/70 pt-3 mb-3">
+            <button onclick="toggleAccordion('${item.id}')" class="w-full flex items-center justify-between text-left text-xs font-semibold text-iceBlue hover:text-iceBlueHover transition-colors cursor-pointer py-1">
+              <span>Análise expansível · trade-offs</span>
+              <svg id="acc-icon-${item.id}" class="w-4 h-4 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id="acc-${item.id}" class="accordion-content">
+              <div class="accordion-inner">
+                <p class="text-xs text-textSecondary leading-relaxed pt-2 pb-1">
+                  ${escapeHTML(item.expandableAnalysis)}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rodapé do card: link e botões -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-borderSubtle/60">
+            <a href="${escapeAttr(item.url || '#')}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-textSecondary hover:text-iceBlue transition-colors">
+              Ler fonte
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleSave('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${isSaved ? 'bg-iceBlue/15 text-iceBlue border-iceBlue/40' : 'bg-bgDeep text-textSecondary border-borderSubtle hover:text-textPrimary'}">
+                <svg class="w-3.5 h-3.5" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+                ${isSaved ? 'Salva' : 'Salvar'}
+              </button>
+              <button onclick="toggleRead('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${isRead ? 'bg-borderSubtle text-textPrimary border-borderSubtle' : 'bg-bgDeep text-textSecondary border-borderSubtle hover:text-textPrimary'}">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                ${isRead ? 'Lida' : 'Marcar lida'}
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderEditionView(edition, isArchivedView = false) {
+      const newsCount = (edition.news || []).length;
+      return `
+        <section class="space-y-6">
+          ${isArchivedView ? `
+            <button onclick="switchTab('arquivo')" class="inline-flex items-center gap-1.5 text-xs font-medium text-iceBlue hover:underline cursor-pointer">
+              ← Voltar para o Arquivo
+            </button>
+          ` : ''}
+
+          <!-- Meta Editorial -->
+          <div>
+            <p class="text-[11px] sm:text-xs font-mono tracking-[0.12em] uppercase text-amberEditorial mb-3">
+              ${isArchivedView ? 'EDIÇÃO ARQUIVADA' : 'EDIÇÃO DE HOJE'} · ${escapeHTML(edition.dateLabel)} · ${newsCount} NOTÍCIAS
+            </p>
+            <h2 class="font-serif font-bold text-3xl sm:text-[2.6rem] leading-[1.12] tracking-tight text-textPrimary mb-4">
+              ${escapeHTML(edition.headline)}
+            </h2>
+            <p class="text-base sm:text-lg text-textSecondary leading-relaxed font-normal">
+              ${escapeHTML(edition.lead)}
+            </p>
+          </div>
+
+          <!-- Tendências pra acompanhar -->
+          <div class="rounded-2xl bg-bgCard border border-borderSubtle p-4 sm:p-5">
+            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-iceBlue mb-3">
+              Tendências para acompanhar
+            </p>
+            <ul class="space-y-2">
+              ${(edition.trends || []).map(t => `
+                <li class="flex items-start gap-2.5 text-sm text-textSecondary leading-relaxed">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amberEditorial mt-2 shrink-0"></span>
+                  <span>${escapeHTML(t)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <!-- Lista de Notícias -->
+          <div class="space-y-4">
+            ${(edition.news || []).map((n, i) => renderNewsCard(n, i)).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderWeekView() {
+      const allNews = getAllNews();
+      const areaCounts = {};
+      allNews.forEach(n => {
+        areaCounts[n.area] = (areaCounts[n.area] || 0) + 1;
+      });
+      const sortedAreas = Object.entries(areaCounts).sort((a, b) => b[1] - a[1]);
+      const maxCount = sortedAreas.length ? sortedAreas[0][1] : 1;
+
+      const allTrends = [];
+      state.editions.forEach(ed => {
+        (ed.trends || []).forEach(t => allTrends.push({ text: t, date: ed.dateISO }));
+      });
+
+      return `
+        <section class="space-y-6">
+          <div>
+            <p class="text-[11px] font-mono tracking-[0.12em] uppercase text-amberEditorial mb-2">
+              VISÃO CONSOLIDADA · ${state.editions.length} EDIÇÕES
+            </p>
+            <h2 class="font-serif font-bold text-3xl text-textPrimary mb-2">
+              Panorama da Semana
+            </h2>
+            <p class="text-sm text-textSecondary leading-relaxed">
+              Distribuição temática e síntese das principais forças técnicas monitoradas nas edições recentes.
+            </p>
+          </div>
+
+          <!-- Métricas Rápidas -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-2xl bg-bgCard border border-borderSubtle p-4 text-center">
+              <p class="text-2xl font-bold text-iceBlue">${state.editions.length}</p>
+              <p class="text-[11px] text-textMuted mt-0.5">Edições</p>
+            </div>
+            <div class="rounded-2xl bg-bgCard border border-borderSubtle p-4 text-center">
+              <p class="text-2xl font-bold text-textPrimary">${allNews.length}</p>
+              <p class="text-[11px] text-textMuted mt-0.5">Notícias</p>
+            </div>
+            <div class="rounded-2xl bg-bgCard border border-borderSubtle p-4 text-center">
+              <p class="text-2xl font-bold text-amberEditorial">${state.readIds.length}</p>
+              <p class="text-[11px] text-textMuted mt-0.5">Lidas</p>
+            </div>
+          </div>
+
+          <!-- Contagem por Área -->
+          <div class="rounded-2xl bg-bgCard border border-borderSubtle p-5 space-y-3">
+            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-iceBlue">
+              Volume de notícias por área
+            </p>
+            <div class="space-y-3 pt-1">
+              ${sortedAreas.map(([area, count]) => `
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-textPrimary font-medium">${escapeHTML(area)}</span>
+                    <span class="text-textMuted font-mono">${count}</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-bgDeep overflow-hidden">
+                    <div class="h-full rounded-full bg-iceBlue/80 transition-all duration-500" style="width: ${Math.round((count / maxCount) * 100)}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Tendências da Semana -->
+          <div class="rounded-2xl bg-bgCard border border-borderSubtle p-5">
+            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-amberEditorial mb-3">
+              Linha de tendências da semana
+            </p>
+            <ul class="space-y-3">
+              ${allTrends.slice(0, 6).map(t => `
+                <li class="flex items-start gap-3 text-sm text-textSecondary">
+                  <span class="text-[10px] font-mono text-textMuted bg-bgDeep border border-borderSubtle px-2 py-0.5 rounded shrink-0 mt-0.5">${t.date.slice(5)}</span>
+                  <span class="leading-relaxed">${escapeHTML(t.text)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSavedView() {
+      const savedNews = getAllNews().filter(n => state.savedIds.includes(n.id));
+      return `
+        <section class="space-y-5">
+          <div>
+            <p class="text-[11px] font-mono tracking-[0.12em] uppercase text-amberEditorial mb-2">
+              LISTA PESSOAL · ${savedNews.length} ITENS
+            </p>
+            <h2 class="font-serif font-bold text-3xl text-textPrimary">
+              Notícias Salvas
+            </h2>
+          </div>
+
+          ${savedNews.length === 0 ? `
+            <div class="rounded-2xl bg-bgCard border border-borderSubtle p-8 text-center space-y-2">
+              <p class="text-sm font-medium text-textPrimary">Nenhuma notícia salva ainda.</p>
+              <p class="text-xs text-textMuted max-w-xs mx-auto">
+                Use o botão "Salvar" nos cards da edição para guardar análises técnicas e consultar aqui depois.
+              </p>
+            </div>
+          ` : `
+            <div class="space-y-4">
+              ${savedNews.map(n => renderNewsCard(n, null)).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function renderArchiveView() {
+      return `
+        <section class="space-y-5">
+          <div>
+            <p class="text-[11px] font-mono tracking-[0.12em] uppercase text-amberEditorial mb-2">
+              HISTÓRICO · ${state.editions.length} EDIÇÕES
+            </p>
+            <h2 class="font-serif font-bold text-3xl text-textPrimary mb-1">
+              Arquivo de Edições
+            </h2>
+            <p class="text-sm text-textSecondary">
+              Selecione qualquer edição anterior para leitura completa.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            ${state.editions.map((ed, idx) => `
+              <button onclick="switchTab('edicao', '${ed.id}')" class="w-full text-left rounded-2xl bg-bgCard hover:bg-bgCardHover border border-borderSubtle p-4 sm:p-5 transition-all cursor-pointer group">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-[11px] font-mono uppercase text-amberEditorial">
+                    ${escapeHTML(ed.dateLabel)}
+                  </span>
+                  <span class="text-[11px] font-mono text-textMuted">
+                    ${(ed.news || []).length} notícias ${idx === 0 ? '· Atual' : ''}
+                  </span>
+                </div>
+                <h3 class="font-serif font-bold text-xl text-textPrimary group-hover:text-iceBlue transition-colors leading-snug mb-1.5">
+                  ${escapeHTML(ed.headline)}
+                </h3>
+                <p class="text-xs text-textSecondary line-clamp-2 leading-relaxed">
+                  ${escapeHTML(ed.lead)}
+                </p>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function render() {
+      document.getElementById('lastUpdatedText').textContent = state.lastUpdated;
+      const main = document.getElementById('mainContent');
+
+      if (state.activeTab === 'edicao') {
+        const target = state.viewingEditionId
+          ? state.editions.find(e => e.id === state.viewingEditionId) || state.editions[0]
+          : state.editions[0];
+        const isArchived = Boolean(state.viewingEditionId && state.viewingEditionId !== state.editions[0].id);
+        main.innerHTML = renderEditionView(target, isArchived);
+      } else if (state.activeTab === 'semana') {
+        main.innerHTML = renderWeekView();
+      } else if (state.activeTab === 'salvos') {
+        main.innerHTML = renderSavedView();
+      } else if (state.activeTab === 'arquivo') {
+        main.innerHTML = renderArchiveView();
+      }
+    }
+
+    // =========================================================================
+    // 5. INTEGRAÇÃO GEMINI API — "ATUALIZAR EDIÇÃO"
+    // =========================================================================
+    async function generateNewEdition() {
+      const btn = document.getElementById('refreshBtn');
+      const icon = document.getElementById('refreshIcon');
+      const label = document.getElementById('refreshBtnText');
+
+      btn.disabled = true;
+      icon.classList.add('animate-spin-fast');
+      label.textContent = 'Gerando nova edição...';
+
+      const existingHeadlines = state.editions.map(e => e.headline).join(' | ');
+      const now = new Date();
+      const dateStr = new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        weekday: 'long',
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      }).format(now).toUpperCase();
+
+      const prompt = `
+Você é o editor-chefe do boletim técnico em português "Engenharia da Computação — Boletim Diário".
+Gere uma NOVA edição diária inédita para hoje (${dateStr}) sem repetir manchetes anteriores: ${existingHeadlines}.
+Áreas monitoradas: ${AREAS.join(', ')}.
+Inclua de 5 a 6 notícias realistas e tecnicamente densas (incluindo pelo menos 1 notícia com área "Brasil").
+Para cada notícia, preencha todos os campos em português claro e conciso, usando em "nature" exatamente um destes valores: "Fato", "Anúncio Oficial", "Rumor" ou "Opinião".
+Na "expandableAnalysis", apresente explicitamente um trade-off técnico (custo, latência, segurança, energia ou complexidade).
+      `.trim();
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              headline: { type: 'STRING' },
+              lead: { type: 'STRING' },
+              trends: {
+                type: 'ARRAY',
+                items: { type: 'STRING' }
+              },
+              news: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    nature: { type: 'STRING' },
+                    area: { type: 'STRING' },
+                    source: { type: 'STRING' },
+                    date: { type: 'STRING' },
+                    title: { type: 'STRING' },
+                    summary: { type: 'STRING' },
+                    technicalImportance: { type: 'STRING' },
+                    practicalImpact: { type: 'STRING' },
+                    expandableAnalysis: { type: 'STRING' },
+                    url: { type: 'STRING' }
+                  },
+                  required: [
+                    'nature', 'area', 'source', 'date', 'title',
+                    'summary', 'technicalImportance', 'practicalImpact',
+                    'expandableAnalysis', 'url'
+                  ]
+                }
+              }
+            },
+            required: ['headline', 'lead', 'trends', 'news']
+          }
+        }
+      };
+
+      try {
+        const apiKey = '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Resposta vazia da API');
+
+        const parsed = JSON.parse(rawText);
+        const stamp = Date.now();
+        const newEdition = {
+          id: `ed-${stamp}`,
+          dateISO: now.toISOString().slice(0, 10),
+          dateLabel: dateStr,
+          headline: parsed.headline,
+          lead: parsed.lead,
+          trends: parsed.trends || [],
+          news: (parsed.news || []).map((n, i) => ({
+            ...n,
+            id: `n-${stamp}-${i}`
+          }))
+        };
+
+        state.editions.unshift(newEdition);
+        state.lastUpdated = formatBrasiliaTimestamp(now);
+        state.activeTab = 'edicao';
+        state.viewingEditionId = null;
+        persistState();
+        updateTabButtons();
+        render();
+        showToast('Nova edição publicada e anterior arquivada!');
+      } catch (err) {
+        console.error(err);
+        showToast('Não foi possível atualizar agora. Tente novamente.');
+      } finally {
+        btn.disabled = false;
+        icon.classList.remove('animate-spin-fast');
+        label.textContent = 'Atualizar edição';
+      }
+    }
+
+    // =========================================================================
+    // 6. SANITIZAÇÃO E INICIALIZAÇÃO
+    // =========================================================================
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeAttr(str) {
+      const s = String(str || '').trim();
+      if (s.startsWith('http://') || s.startsWith('https://')) return escapeHTML(s);
+      return '#';
+    }
+
+    updateTabButtons();
+    render();
+  </script>
+</body>
+</html>
