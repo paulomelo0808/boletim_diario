@@ -1,3 +1,4 @@
+import { logado } from './_auth.js';
 const AREAS = {
   engenharia: { 'IA':'inteligência artificial', 'Hardware':'semicondutores OR processadores', 'Software':'engenharia de software', 'Segurança':'cibersegurança', 'Redes':'redes 5G OR redes de computadores', 'Nuvem':'computação em nuvem', 'Embarcados':'sistemas embarcados OR ESP32 OR IoT', 'Robótica':'robótica automação', 'Dados':'banco de dados', 'Quântica':'computação quântica' },
   geo: { 'SIG':'geoprocessamento OR QGIS OR ArcGIS', 'Sensoriamento remoto':'sensoriamento remoto', 'Satélites':'satélite observação da Terra', 'Drones e 3D':'drone fotogrametria', 'IA geoespacial':'inteligência artificial geoespacial', 'Plataformas':'Google Earth Engine OR MapBiomas', 'Ambiental':'monitoramento ambiental satélite', 'Brasil':'INPE OR IBGE geotecnologia', 'Pesquisa':'pesquisa geotecnologias universidade' }
@@ -28,11 +29,12 @@ async function sintetizar(itens) {
 }
 
 export default async function handler(req, res) {
+  if (!logado(req)) return res.status(401).json({ error: 'Faça login' });
   const artista = String(req.query.artista || '').replace(/"/g, '').slice(0, 80);
   if (artista) {
     const itens = await buscar([artista, `"${artista}" (música OR álbum OR show OR turnê)`], '30d').catch(() => null);
     if (!itens) return res.status(502).json({ error: 'Fonte indisponível' });
-    res.setHeader('Cache-Control', 's-maxage=10800, stale-while-revalidate=3600');
+    res.setHeader('Cache-Control', 'private, max-age=10800');
     return res.status(200).json({ itens });
   }
   const areas = AREAS[req.query.espaco === 'geo' ? 'geo' : 'engenharia'];
@@ -42,6 +44,6 @@ export default async function handler(req, res) {
     .filter(i => i.titulo && !vistos.has(i.titulo) && vistos.add(i.titulo))
     .sort((a, b) => new Date(b.data) - new Date(a.data));
   if (!itens.length) return res.status(502).json({ error: 'Nenhuma fonte respondeu' });
-  res.setHeader('Cache-Control', 's-maxage=10800, stale-while-revalidate=3600');
+  res.setHeader('Cache-Control', 'private, max-age=10800');
   res.status(200).json({ sintese: await sintetizar(itens), itens, atualizado: new Date().toISOString() });
 }
