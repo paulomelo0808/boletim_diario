@@ -1,7 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap');
 html, body {
-  background-color: #0d1216;
-  color: #eef2f5;
-  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #FFFBEA;
+  color: #241C08;
+  font-family: 'Nunito', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -24,3 +25,29 @@ html, body {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Tema amarelo */
+header { background: #FFC800 !important; border: 0 !important; border-radius: 0 0 28px 28px; }
+header p { color: #241C08 !important; }
+.space-pill { background: #fff !important; color: #241C08 !important; border: 0 !important; font-weight: 800 !important; padding: .5rem 1rem !important; }
+.space-pill.bg-iceBlue { background: #241C08 !important; color: #FFD93D !important; }
+.bg-iceBlue { background-color: #FFC800 !important; color: #241C08 !important; }
+.bg-iceBlue\/80 { background-color: #FFC800 !important; }
+#toast { background: #241C08 !important; color: #FFD93D !important; }
+#appRoot h1 { font-size: 2.25rem; font-weight: 800; line-height: 1.1; }
+#appRoot .rounded-2xl { border-width: 2px; border-radius: 22px; }
+#appRoot button { font-weight: 800; transition: transform .12s; }
+#appRoot button:hover { background-color: #FFE566; color: #241C08; }
+#appRoot button:active { transform: scale(.95); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #241C08; outline-offset: 2px; }
+.text-emerald-300 { color: #0F6B4F !important; }
+.text-amber-300 { color: #8A5A00 !important; }
+.text-rose-400 { color: #B4232F !important; }
+/* Tela de login */
+.z-\[100\] { background: #FFC800 !important; }
+.z-\[100\] h1 { font-size: 3rem; font-weight: 800; }
+.z-\[100\] p { color: #241C08 !important; }
+.z-\[100\] a { background: #241C08 !important; color: #FFD93D !important; font-weight: 800; }
+/* Itens antigos sem uso */
+button[onclick="openConfigModal()"], footer { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -2,21 +2,21 @@ tailwind.config = {
   theme: {
     extend: {
       colors: {
-        bgDeep: '#0d1216',
-        bgCard: '#141b21',
-        bgCardHover: '#19222a',
-        borderSubtle: '#232f39',
-        iceBlue: '#b8dce8',
-        iceBlueHover: '#d0ebf4',
-        amberEditorial: '#d6a45b',
+        bgDeep: '#FFFBEA',
+        bgCard: '#FFFFFF',
+        bgCardHover: '#FFF6CC',
+        borderSubtle: '#F2E2A0',
+        iceBlue: '#8A5A00',
+        iceBlueHover: '#6B4500',
+        amberEditorial: '#B4461F',
         emeraldSoft: '#34d399',
-        textPrimary: '#eef2f5',
-        textSecondary: '#9fb0be',
-        textMuted: '#6d8090'
+        textPrimary: '#241C08',
+        textSecondary: '#54491F',
+        textMuted: '#776A3C'
       },
       fontFamily: {
-        serif: ['Newsreader', 'Georgia', 'Cambria', 'serif'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+        serif: ['"Baloo 2"', 'system-ui', 'sans-serif'],
+        sans: ['Nunito', 'system-ui', '-apple-system', 'sans-serif']
       }
     }
   }
