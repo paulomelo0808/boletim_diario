@@ -11,6 +11,9 @@
     if (!r.ok) throw new Error(s.error);
     if (s.logado) {
       tela.remove();
+      gravar('bd_client', s.clientId);
+      render();
+      carregarMinhaConta();
       const sair = document.createElement('button');
       sair.textContent = 'Sair do site';
       sair.className = 'block mx-auto my-6 text-xs text-textMuted underline cursor-pointer';
@@ -18,16 +21,19 @@
       document.body.appendChild(sair);
       return;
     }
-    while (!window.google?.accounts?.id) await new Promise(ok => setTimeout(ok, 100));
     aviso.textContent = 'Entre com sua conta Google para continuar.';
-    google.accounts.id.initialize({
-      client_id: s.clientId,
-      callback: async ({ credential }) => {
-        const p = await fetch('/api/sessao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential }) });
-        if (p.ok) location.reload();
-        else aviso.textContent = 'Essa conta não tem acesso.';
-      }
-    });
-    google.accounts.id.renderButton(area, { theme: 'filled_black', size: 'large', shape: 'pill' });
+    area.innerHTML = '<a href="/api/sessao?acao=entrar" class="inline-block px-5 py-2.5 rounded-full bg-iceBlue text-bgDeep text-sm font-semibold">Entrar com Google</a>';
   } catch (e) { aviso.textContent = 'Erro no login: ' + e.message; }
 })();
+
+// Carrega no painel a mesma conta usada no login.
+async function carregarMinhaConta() {
+  try {
+    const r = await fetch('/api/sessao?acao=token');
+    if (!r.ok) throw new Error('Clique em "Sair do site" e entre de novo.');
+    const conta = await lerConta((await r.json()).token);
+    const i = contas.findIndex(c => c.email === conta.email);
+    i < 0 ? contas.unshift(conta) : contas.splice(i, 1, conta);
+    render();
+  } catch (e) { showToast('Painel: ' + e.message); }
+}
