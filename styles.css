@@ -51,3 +51,15 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 /* Itens antigos sem uso */
 button[onclick="openConfigModal()"], footer { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Tela inteira: cartões em colunas */
+header > div, main, #appRoot { max-width: none !important; width: 100%; }
+header > div { padding-left: clamp(1rem, 3vw, 3rem) !important; padding-right: clamp(1rem, 3vw, 3rem) !important; }
+main { padding-left: clamp(1rem, 3vw, 3rem) !important; padding-right: clamp(1rem, 3vw, 3rem) !important; }
+#appRoot > section { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 1rem; align-items: stretch; }
+#appRoot > section > * { margin: 0 !important; min-width: 0; overflow-wrap: anywhere; }
+#appRoot > section > :not(.rounded-2xl) { grid-column: 1 / -1; }
+/* Painel: agenda, e-mails e arquivos lado a lado */
+@media (min-width: 1100px) {
+  #appRoot > section:has(h2) { grid-template-columns: 1fr 1.4fr 1.2fr; align-items: start; }
+}
