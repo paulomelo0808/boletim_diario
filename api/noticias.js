@@ -5,8 +5,8 @@ const AREAS = {
 const limpa = (s = '') => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
 const tag = (x, t) => limpa(x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`))?.[1]);
 
-async function buscar([area, termo]) {
-  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(termo + ' when:3d')}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
+async function buscar([area, termo], periodo = '3d') {
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(`${termo} when:${periodo}`)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
   const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
   if (!r.ok) return [];
   return (await r.text()).split('<item>').slice(1, 4).map(x => ({
@@ -28,6 +28,13 @@ async function sintetizar(itens) {
 }
 
 export default async function handler(req, res) {
+  const artista = String(req.query.artista || '').replace(/"/g, '').slice(0, 80);
+  if (artista) {
+    const itens = await buscar([artista, `"${artista}" (música OR álbum OR show OR turnê)`], '30d').catch(() => null);
+    if (!itens) return res.status(502).json({ error: 'Fonte indisponível' });
+    res.setHeader('Cache-Control', 's-maxage=10800, stale-while-revalidate=3600');
+    return res.status(200).json({ itens });
+  }
   const areas = AREAS[req.query.espaco === 'geo' ? 'geo' : 'engenharia'];
   const lotes = await Promise.allSettled(Object.entries(areas).map(buscar));
   const vistos = new Set();
