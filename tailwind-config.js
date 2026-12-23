@@ -15,7 +15,7 @@ tailwind.config = {
         textMuted: '#776A3C'
       },
       fontFamily: {
-        serif: ['"Baloo 2"', 'system-ui', 'sans-serif'],
+        serif: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
         sans: ['Nunito', 'system-ui', '-apple-system', 'sans-serif']
       }
     }

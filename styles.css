@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
 html, body {
   background-color: #FFFBEA;
   color: #241C08;
@@ -49,7 +49,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .z-\[100\] p { color: #241C08 !important; }
 .z-\[100\] a { background: #241C08 !important; color: #FFD93D !important; font-weight: 800; }
 /* Itens antigos sem uso */
-button[onclick="openConfigModal()"], footer { display: none !important; }
+button[onclick="openConfigModal()"] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* Tela inteira: cartões em colunas */
@@ -63,3 +63,13 @@ main { padding-left: clamp(1rem, 3vw, 3rem) !important; padding-right: clamp(1re
 @media (min-width: 1100px) {
   #appRoot > section:has(h2) { grid-template-columns: 1fr 1.4fr 1.2fr; align-items: start; }
 }
+
+/* Identidade Workspace LEO */
+.ws-titulo, .ws-sub, .ws-rodape { font-family: 'Space Grotesk', system-ui, sans-serif; }
+.ws-titulo { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.ws-sub { font-size: .7rem; font-weight: 500; letter-spacing: .32em; opacity: .7; }
+#appRoot h1 { font-weight: 700; letter-spacing: -.02em; }
+.z-\[100\] .ws-sub { margin-top: -.75rem; font-size: .85rem; }
+body { display: flex; flex-direction: column; }
+main { flex: 1; }
+.ws-rodape { padding: 1.25rem 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #F2E2A0; text-align: center; font-size: .72rem; line-height: 1.7; color: #776A3C; }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Central Pessoal de Inteligência</title>
+  <title>Workspace · LEO</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,8 +42,8 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <p class="text-[10px] tracking-[0.16em] uppercase text-textMuted font-semibold truncate">Central Pessoal</p>
-            <p class="text-xs font-semibold text-textPrimary truncate">Inteligência Diária</p>
+            <p class="ws-titulo">Workspace</p>
+            <p class="ws-sub">LEO</p>
           </div>
         </div>
         <button onclick="openConfigModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bgCard hover:bg-bgCardHover border border-borderSubtle text-[11px] font-medium text-textSecondary hover:text-iceBlue transition-colors cursor-pointer shrink-0">
@@ -78,10 +78,9 @@
     <!-- Renderizado dinamicamente via JS -->
   </main>
 
-  <footer class="max-w-3xl mx-auto px-4 sm:px-6 border-t border-borderSubtle pt-5 pb-10 text-center">
-    <p class="text-[11px] text-textMuted">
-      Central Pessoal de Inteligência · Tema Editorial · Preparada para GitHub + Vercel (<code class="text-iceBlue/80">/api/atualizar</code>)
-    </p>
+  <footer class="ws-rodape">
+    <p>Projeto Leônidas · Versão 1.0</p>
+    <p>Ambiente experimental do ecossistema LEO.</p>
   </footer>
 
   <script src="https://accounts.google.com/gsi/client" async></script>
