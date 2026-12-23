@@ -13,10 +13,11 @@ const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } c
 // ---------- Notícias ----------
 const news = {}, salvos = ler('bd_salvos', {});
 let verSalvos = false;
-async function carregarNoticias(e) {
+const filtro = {};
+async function carregarNoticias(e, forcar) {
   news[e] = { carregando: true };
   try {
-    const r = await fetch(`/api/noticias?espaco=${e}`);
+    const r = await fetch(`/api/noticias?espaco=${e}`, forcar ? { cache: 'reload' } : {});
     if (!r.ok) throw new Error(r.status);
     news[e] = await r.json();
   } catch (err) { news[e] = { erro: err.message }; }
@@ -30,11 +31,16 @@ function alternarSalvo(e, url) {
 function telaNoticias(e, nome) {
   if (!news[e]) carregarNoticias(e);
   const n = news[e];
-  const itens = verSalvos ? Object.values(salvos).filter(i => i.espaco === e) : n.itens || [];
+  const todos = verSalvos ? Object.values(salvos).filter(i => i.espaco === e) : n.itens || [];
+  const temas = [...new Set(todos.map(i => i.area))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const atual = temas.includes(filtro[e]) ? filtro[e] : '';
+  const itens = atual ? todos.filter(i => i.area === atual) : todos;
+  const chip = (t, v) => `<button onclick="filtro['${e}']='${v}';render()" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs cursor-pointer ${v === atual ? 'bg-iceBlue' : 'bg-bgCard border border-borderSubtle'}">${esc(t)}</button>`;
   return `<section class="space-y-4">
-    ${titulo(nome, botao(verSalvos ? 'Edição' : 'Salvos', 'verSalvos=!verSalvos;render()') + botao('Recarregar', `carregarNoticias('${e}')`))}
+    ${titulo(nome, botao(verSalvos ? 'Edição' : 'Salvos', 'verSalvos=!verSalvos;render()') + botao('Recarregar', `carregarNoticias('${e}',true)`))}
     ${n.carregando ? meta('Carregando notícias…') : ''}${n.erro ? meta('Falha ao carregar: ' + n.erro) : ''}
     ${!verSalvos && n.sintese ? card(meta('Síntese gerada por IA a partir das manchetes') + `<p class="text-sm">${esc(n.sintese)}</p>`) : ''}
+    ${temas.length ? `<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${chip('Todos', '')}${temas.map(t => chip(t, t)).join('')}</div>` : ''}
     ${itens.map(i => card(meta(`${i.area} · ${i.fonte} · ${dia(i.data)}`) + link(i.url, i.titulo) +
       botao(salvos[i.url] ? '✓ Salvo' : 'Salvar', `alternarSalvo('${e}',${escapeAttr(JSON.stringify(i.url))})`))).join('')}
   </section>`;

@@ -1,8 +1,8 @@
 // Aba Músicas: somente artistas seguidos no Spotify. Carregar depois de live.js.
 const SP_REDIRECT = location.origin + '/';
 const DOZE_H = 12 * 3600e3;
-let sp = ler('bd_sp', null), spDados = ler('bd_sp_dados', { quando: 0, artistas: [], lancamentos: [], noticias: [] });
-let spStatus = '', spAba = 'lancamentos', spOcupado = false, spTentou = false;
+let sp = ler('bd_sp', null), spDados = ler('bd_sp_dados', { quando: 0, artistas: [], lancamentos: [] });
+let spStatus = '', spOcupado = false, spTentou = false;
 
 async function spEntrar() {
   const id = document.getElementById('spClient')?.value.trim() || ler('bd_sp_client', '');
@@ -47,22 +47,17 @@ async function spSincronizar() {
       artistas.push(...p.items.map(a => ({ id: a.id, nome: a.name })));
       depois = p.cursors?.after;
     } while (depois);
-    const lanc = new Map(), noticias = [];
+    const lanc = new Map();
     for (const [i, a] of artistas.entries()) {
       avisa(`Sincronizando ${i + 1} de ${artistas.length}: ${a.nome}`);
       for (const grupo of ['album', 'single']) {
         const d = await spApi(`/artists/${a.id}/albums?include_groups=${grupo}&limit=10`);
         d.items.forEach(x => lanc.set(x.id, { titulo: x.name, artista: a.nome, tipo: grupo === 'album' ? 'Álbum' : 'Single/EP', data: x.release_date, capa: x.images[1]?.url || x.images[0]?.url, url: x.external_urls.spotify }));
       }
-      try {
-        const r = await fetch('/api/noticias?artista=' + encodeURIComponent(a.nome));
-        if (r.ok) noticias.push(...(await r.json()).itens);
-      } catch {}
     }
     spDados = {
       quando: Date.now(), artistas,
-      lancamentos: [...lanc.values()].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 80),
-      noticias: noticias.sort((a, b) => new Date(b.data) - new Date(a.data)).slice(0, 60)
+      lancamentos: [...lanc.values()].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 80)
     };
     gravar('bd_sp_dados', spDados);
     avisa('');
@@ -70,7 +65,7 @@ async function spSincronizar() {
   spOcupado = false;
 }
 function spSair() {
-  sp = null; spDados = { quando: 0, artistas: [], lancamentos: [], noticias: [] };
+  sp = null; spDados = { quando: 0, artistas: [], lancamentos: [] };
   gravar('bd_sp', null); gravar('bd_sp_dados', spDados); render();
 }
 function renderMusicas() {
@@ -78,13 +73,10 @@ function renderMusicas() {
     <input id="spClient" value="${escapeAttr(ler('bd_sp_client', ''))}" placeholder="Client ID do Spotify" class="w-full px-3 py-2 rounded-xl bg-bgDeep border border-borderSubtle text-xs">${meta(spStatus)}</section>`;
   if (!spTentou && Date.now() - spDados.quando > DOZE_H) setTimeout(spSincronizar);
   const data = d => d.split('-').reverse().join('/');
-  const lista = spAba === 'noticias'
-    ? spDados.noticias.map(n => card(meta(`${n.area} · ${n.fonte} · ${dia(n.data)}`) + link(n.url, n.titulo)))
-    : spDados.lancamentos.map(r => card(`<div class="flex gap-3"><img src="${href(r.capa)}" alt="" class="w-16 h-16 rounded-lg"><div>${link(r.url, r.titulo)}${meta(`${r.artista} · ${r.tipo} · ${data(r.data)}`)}</div></div>`));
+  const lista = spDados.lancamentos.map(r => card(`<div class="flex gap-3"><img src="${href(r.capa)}" alt="" class="w-16 h-16 rounded-lg"><div>${link(r.url, r.titulo)}${meta(`${r.artista} · ${r.tipo} · ${data(r.data)}`)}</div></div>`));
   return `<section class="space-y-4">
     ${titulo('Músicas', botao('Sincronizar', 'spSincronizar()') + botao('Sair', 'spSair()'))}
     ${meta(spStatus || `${spDados.artistas.length} artistas seguidos · fonte dos lançamentos: Spotify`)}
-    <div class="flex gap-2">${botao('Lançamentos', "spAba='lancamentos';render()")}${botao('Notícias', "spAba='noticias';render()")}</div>
     ${lista.join('') || meta('Nada por aqui ainda.')}
   </section>`;
 }
