@@ -2,40 +2,7 @@
 // 1. DADOS INICIAIS DOS 4 ESPAÇOS
 // =========================================================================
 
-const PAINEL_DATA = {
-  dateLabel: 'Domingo, 20 de dez. de 2026',
-  lastUpdated: '07:52 (BRT)',
-  agenda: {
-    status: 'Agenda livre hoje e amanhã',
-    todayCount: 0,
-    tomorrowCount: 0,
-    items: []
-  },
-  emails: [
-    { id: 'em-1', from: 'Cobrança / Financeiro', subject: 'Aviso de vencimento próximo: fatura mensal', time: '07:14', tag: 'Cobrança' },
-    { id: 'em-2', from: 'LinkedIn', subject: 'Alerta de vaga: Engenheiro de Software & IA (Remoto)', time: '06:50', tag: 'LinkedIn' },
-    { id: 'em-3', from: 'GitHub', subject: '[boletim_diario] Status do deploy no Pages', time: '06:12', tag: 'Dev' },
-    { id: 'em-4', from: 'Vercel', subject: 'Novo domínio pronto para vinculação', time: '05:40', tag: 'Infra' },
-    { id: 'em-5', from: 'Google Workspace', subject: 'Resumo de segurança da conta secundária', time: 'Ontem, 22:10', tag: 'Conta' },
-    { id: 'em-6', from: 'IEEE Newsletter', subject: 'Edição semanal: semicondutores e sistemas', time: 'Ontem, 19:30', tag: 'Leitura' },
-    { id: 'em-7', from: 'Portal Acadêmico', subject: 'Lembrete de calendário do próximo semestre', time: 'Ontem, 16:45', tag: 'Acadêmico' },
-    { id: 'em-8', from: 'LinkedIn', subject: '3 pessoas visualizaram seu perfil esta semana', time: 'Ontem, 14:20', tag: 'LinkedIn' },
-    { id: 'em-9', from: 'Banco Digital', subject: 'Comprovante de pagamento processado', time: 'Ontem, 11:05', tag: 'Financeiro' },
-    { id: 'em-10', from: 'Comunidade GIS Brasil', subject: 'Novo seminário online sobre MapBiomas e sensoriamento', time: 'Ontem, 09:18', tag: 'Geo' }
-  ],
-  driveFiles: [
-    { id: 'dr-1', name: 'Suspensao_FIES_Comprovante.pdf', modified: 'Modificado há 10 dias', type: 'PDF', highlight: true, url: 'https://drive.google.com/' },
-    { id: 'dr-2', name: 'Cronograma_Estudos_2027.xlsx', modified: 'Modificado há 12 dias', type: 'Planilha', url: 'https://drive.google.com/' },
-    { id: 'dr-3', name: 'Arquitetura_Boletim_Diario.md', modified: 'Modificado há 14 dias', type: 'Doc', url: 'https://drive.google.com/' },
-    { id: 'dr-4', name: 'Notas_Sensoriamento_Remoto.pdf', modified: 'Modificado há 16 dias', type: 'PDF', url: 'https://drive.google.com/' },
-    { id: 'dr-5', name: 'Orcamento_Pessoal_Dez2026.xlsx', modified: 'Modificado há 18 dias', type: 'Planilha', url: 'https://drive.google.com/' },
-    { id: 'dr-6', name: 'Lista_Artistas_Spotify_Export.csv', modified: 'Modificado há 20 dias', type: 'CSV', url: 'https://drive.google.com/' },
-    { id: 'dr-7', name: 'Resumo_Rust_Sistemas.pdf', modified: 'Modificado há 23 dias', type: 'PDF', url: 'https://drive.google.com/' },
-    { id: 'dr-8', name: 'Mapa_Uso_Solo_MG.geojson', modified: 'Modificado há 25 dias', type: 'GeoJSON', url: 'https://drive.google.com/' },
-    { id: 'dr-9', name: 'Apresentacao_Projeto_Final.pptx', modified: 'Modificado há 28 dias', type: 'Slides', url: 'https://drive.google.com/' },
-    { id: 'dr-10', name: 'Backup_Config_Dev_2026.txt', modified: 'Modificado há 30 dias', type: 'Texto', url: 'https://drive.google.com/' }
-  ]
-};
+const PAINEL_DATA = { agenda: { items: [] }, emails: [], driveFiles: [] };
 
 const ENG_EDITIONS = [
   {
